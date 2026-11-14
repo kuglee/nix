@@ -343,8 +343,10 @@
         sudo -u ${config.system.primaryUser} /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
         killall cfprefsd
 
-        # WORKAROUND: yabai doesn't load scripting additions automatically
-        ${pkgs.yabai}/bin/yabai --load-sa
+        ## WORKAROUND: yabai doesn't load scripting additions automatically
+        yabai_output="$(${pkgs.yabai}/bin/yabai --load-sa 2>&1)" || {
+          echo "$yabai_output"
+        }
       '';
 
       # Set Git commit hash for darwin-version.
