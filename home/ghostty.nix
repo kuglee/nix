@@ -46,10 +46,6 @@
       # Mouse behavior
       mouse-hide-while-typing = true;
 
-      # Start new windows in fullscreen
-      fullscreen = true;
-
-
       # Keybindings
       key-remap = [
         "cmd=ctrl"
