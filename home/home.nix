@@ -15,9 +15,9 @@
   home.homeDirectory = "/Users/kuglee";
 
   imports = [
-    ./betterTouchTool
     ./ghostty.nix
     ./git.nix
+    ./hammerspoon
     ./intellij
     ./keyboard-layout.nix
     ./phpantom.nix

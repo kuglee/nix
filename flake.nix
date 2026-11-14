@@ -160,7 +160,7 @@
           pkgs.keka
 
           # Custom apps
-          pkgs.bettertouchtool
+          pkgs.hammerspoon
           pkgs.display-pilot
           pkgs.forklift
           pkgs.injection-next
