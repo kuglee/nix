@@ -13,7 +13,7 @@ in
     enable = true;
     initLua = ''
       require("full-border"):setup {
-        type = ui.Border.ROUNDED,
+        set = "rounded",
       }
     '';
     plugins = {
