@@ -48,7 +48,20 @@ in
         max_width = 1100;
         max_height = 1400;
       };
-      preloaders = [];
+      plugin = {
+        prepend_preloaders = [
+          {
+            url = "/Volumes/NAS/**";
+            run = "noop";
+          }
+        ];
+        prepend_previewers = [
+          {
+            url = "/Volumes/NAS/**";
+            run = "noop";
+          }
+        ];
+      };
     };
     keymap = {
       mgr.prepend_keymap = [
@@ -96,6 +109,11 @@ in
           on   = "<C-p>";
           run  = [ "plugin system-clipboard -- --action=paste" ];
           desc = "Paste yanked system clipboard files";
+        }
+        {
+          on   = [ "g" "n" ];
+          run  = ''shell -- osascript -e 'mount volume "smb://Synology._smb._tcp.local/NAS"' >/dev/null && for i in $(seq 50); do mount | grep -q " on /Volumes/NAS " && break; sleep 0.2; done && ya emit cd /Volumes/NAS'';
+          desc = "Mount NAS and go there";
         }
       ];
     };
