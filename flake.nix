@@ -23,7 +23,7 @@
       system = "aarch64-darwin";
       config.allowUnfree = true;
     };
-    ideaWithPlugins = (buildIdeWithPlugins pkgs "idea" [
+    ideaWithPlugins = (buildIdeWithPlugins pkgs pkgs.intellij-idea [
       "IdeaVIM"
       "com.github.erotourtes.harpoon"
       "com.vermouthx.xcode-theme"
