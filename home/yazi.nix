@@ -1,6 +1,10 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 let
+  inherit (pkgs.stdenv.hostPlatform) isDarwin;
+
+  nasPath = if isDarwin then "/Volumes/NAS" else "/mnt/nas";
+
   tokyoNightRepo = pkgs.fetchFromGitHub {
     owner = "kalidyasin";
     repo = "yazi-flavors";
@@ -51,13 +55,13 @@ in
       plugin = {
         prepend_preloaders = [
           {
-            url = "/Volumes/NAS/**";
+            url = "${nasPath}/**";
             run = "noop";
           }
         ];
         prepend_previewers = [
           {
-            url = "/Volumes/NAS/**";
+            url = "${nasPath}/**";
             run = "noop";
           }
         ];
@@ -110,12 +114,22 @@ in
           run  = [ "plugin system-clipboard -- --action=paste" ];
           desc = "Paste yanked system clipboard files";
         }
+      ]
+      ++ lib.optionals isDarwin [
         {
           on   = [ "g" "n" ];
           run  = ''shell -- osascript -e 'mount volume "smb://Synology._smb._tcp.local/NAS"' >/dev/null && for i in $(seq 50); do mount | grep -q " on /Volumes/NAS " && break; sleep 0.2; done && ya emit cd /Volumes/NAS'';
           desc = "Mount NAS and go there";
         }
+      ]
+      ++ lib.optionals (!isDarwin) [
+        {
+          on   = [ "g" "n" ];
+          run  = "cd ${nasPath}"; # mounted on first access, see hosts/nixos/nas.nix
+          desc = "Go to NAS";
+        }
       ];
     };
   };
 }
+

@@ -1,6 +1,10 @@
-{ intellijVersion, lib, ... }:
+{ intellijVersion, lib, pkgs, ... }:
 let
-  basePath = "Library/Application Support/JetBrains/IntelliJIdea${intellijVersion}";
+  configRoot =
+    if pkgs.stdenv.hostPlatform.isDarwin
+    then "Library/Application Support"
+    else ".config";
+  basePath = "${configRoot}/JetBrains/IntelliJIdea${intellijVersion}";
 
   optionFiles = [
     "advancedSettings.xml"
@@ -8,6 +12,7 @@ let
     "colors.scheme.xml"
     "editor-font.xml"
     "editor.xml"
+    "ide.general.local.xml"
     "ide.general.xml"
     "laf.xml"
     "ui.lnf.xml"

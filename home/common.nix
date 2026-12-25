@@ -1,4 +1,5 @@
-{ config, pkgs, ... }:
+# Home settings shared by macOS and NixOS
+{ ... }:
 
 {
   # This value determines the Home Manager release that your
@@ -12,14 +13,11 @@
   home.stateVersion = "26.05";
 
   home.username = "kuglee";
-  home.homeDirectory = "/Users/kuglee";
 
   imports = [
     ./ghostty.nix
     ./git.nix
-    ./hammerspoon
     ./intellij
-    ./keyboard-layout.nix
     ./phpantom.nix
     ./rtorrent.nix
     ./swiftformat.nix
