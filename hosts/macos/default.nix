@@ -84,6 +84,7 @@
     controlcenter.NowPlaying = false;
     controlcenter.Sound = true;
     dock.autohide = true;
+    dock.autohide-delay = 1000.0;
     dock.orientation = "right";
     dock.persistent-apps = [];
     dock.show-process-indicators = false;
