@@ -95,6 +95,74 @@ local function sysKey(name)
   end
 end
 
+local GHOSTTY = "com.mitchellh.ghostty"
+local YAZI = "/etc/profiles/per-user/kuglee/bin/yazi"
+
+local function isYazi(win)
+  return (win:title() or ""):lower():match "^%s*yazi" ~= nil
+end
+
+local function openGhostty()
+  local running = hs.application.applicationsForBundleID(GHOSTTY)[1]
+  if running then
+    running:activate()
+    running:selectMenuItem { "File", "New Window" }
+  else
+    hs.application.launchOrFocusByBundleID(GHOSTTY)
+  end
+end
+
+local function openYazi()
+  hs.task.new("/usr/bin/open", nil, { "-na", "Ghostty", "--args", "-e", YAZI }):start()
+end
+
+-- Focus a matching Ghostty window, cycle if already on one, open one if none
+local function focusGhostty(wantYazi)
+  local matches = {}
+  for _, instance in ipairs(hs.application.applicationsForBundleID(GHOSTTY)) do
+    for _, win in ipairs(instance:allWindows()) do
+      if win:isStandard() and isYazi(win) == wantYazi then
+        table.insert(matches, win)
+      end
+    end
+  end
+
+  if #matches == 0 then
+    if wantYazi then
+      openYazi()
+    else
+      openGhostty()
+    end
+    return
+  end
+
+  table.sort(matches, function(a, b)
+    return a:id() < b:id()
+  end)
+
+  local target = matches[1]
+  local focused = hs.window.focusedWindow()
+  for i, win in ipairs(matches) do
+    if focused and win:id() == focused:id() then
+      target = matches[i % #matches + 1]
+    end
+  end
+
+  if target:isMinimized() then
+    target:unminimize()
+  end
+  target:focus()
+end
+
+-- Deferred so the window lookup doesn't block the event tap
+local function ghostty(wantYazi)
+  return function()
+    hs.timer.doAfter(0, function()
+      focusGhostty(wantYazi)
+    end)
+  end
+end
+
 ----------------------------------------------------------------
 -- App launchers
 ----------------------------------------------------------------
@@ -105,13 +173,13 @@ bind("hyper", "C", function()
   hs.application.launchOrFocus "Facebook"
 end)
 
-bind("hyper", "E", app "com.mitchellh.ghostty")
-bind("hyper", "Return", app "com.mitchellh.ghostty")
+bind("hyper", "E", ghostty(false))
+bind("hyper", "Return", ghostty(false))
 
 bind("hyperShift", "E", app "com.jetbrains.intellij")
 bind("hyper", "I", app "com.jetbrains.intellij")
 
-bind("hyper", "F", app "com.apple.finder")
+bind("hyper", "F", ghostty(true))
 bind("hyperShift", "F", app "com.binarynights.forklift")
 
 bind("hyper", "M", app "com.apple.music")
